@@ -1,0 +1,28 @@
+# Внешний сторож Fitxperts: сервер, сертификаты и домены проверяются с машин GitHub — работает, даже если сервер умер.
+# Файлы кладёт сервер (VPS_server, automation/watch_public.py) — править там, здесь правка затрётся.
+# Сбой → письмо владельцу от GitHub и сообщение в Telegram (секреты репозитория).
+name: watch
+
+on:
+  schedule:
+    - cron: "17 */2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Проверка снаружи
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 -I watch_external.py --conf watch.conf
