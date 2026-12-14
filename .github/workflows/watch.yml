@@ -6,6 +6,7 @@ name: watch
 on:
   schedule:
     - cron: "17 */2 * * *"
+    - cron: "47 1-23/2 * * *"
   workflow_dispatch:
 
 permissions:
