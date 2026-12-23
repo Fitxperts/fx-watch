@@ -8,12 +8,18 @@ on:
     - cron: "17 */2 * * *"
     - cron: "47 1-23/2 * * *"
   workflow_dispatch:
+    inputs:
+      note:
+        description: "Готовая фраза владельцу от запасного штаба на ПК вместо проверки"
+        type: choice
+        options: [check, "on", "off", drill]
+        default: check
 
 permissions:
   contents: read
 
 concurrency:
-  group: watch
+  group: watch-${{ inputs.note || 'check' }}
   cancel-in-progress: false
 
 jobs:
@@ -26,4 +32,5 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python3 -I watch_external.py --conf watch.conf
+          NOTE: ${{ inputs.note }}
+        run: python3 -I watch_external.py --conf watch.conf --note "$NOTE"
