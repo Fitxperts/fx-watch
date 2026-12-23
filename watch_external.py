@@ -141,6 +141,13 @@ def check_host(host, path, want, now, get_cert=cert_expiry, get_code=http_code):
 
 # ---------------- итог ----------------
 
+# Запасной штаб на ПК (homepc/pc-standby.py) пишет владельцу отсюда: токена бота на ПК нет, наружу идёт одно слово
+NOTES = {
+    "on": "🟡 Штаб на сервере встал. Дела агентам теперь раздаёт домашний ПК, очередь не стоит.\n"
+          "ПК и интернет не выключай. Не открываются и сайты — проверь, оплачен ли Contabo: my.contabo.com.",
+    "off": "✅ Сервер снова на связи, ПК вернул ему работу. Делать ничего не нужно.",
+    "drill": "✅ Учение прошло: если сервер замолчит, дела агентам начнёт раздавать домашний ПК. Делать ничего не нужно.",
+}
 ICON = {"ok": "✅", "warn": "⚠️", "fail": "❌"}
 
 
@@ -166,7 +173,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--conf", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "watch.conf"))
     ap.add_argument("--only", choices=["domains", "hosts"])
+    ap.add_argument("--note", choices=["", "check", *NOTES], default="", help="вместо проверки — готовая фраза владельцу")
     a = ap.parse_args(argv)
+    if a.note in NOTES:
+        return 0 if telegram(NOTES[a.note]) else 1
     with open(a.conf, encoding="utf-8") as f:
         domains, hosts = parse_conf(f.read())
     now = dt.datetime.now(dt.timezone.utc)
